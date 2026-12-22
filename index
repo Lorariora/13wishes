@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>十二神秘夜・13 個願望儀式</title>
+  <style>
+    :root {
+      --bg: #0f111a;
+      --card: #1a1d2d;
+      --gold: #e6c27a;
+      --gold-dim: #9c824c;
+      --text: #f3efe6;
+      --muted: #9aa0b8;
+      --fire: #ff6b35;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top, #1d2238 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background: rgba(26, 29, 45, 0.85);
+      border: 1px solid rgba(230, 194, 122, 0.25);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .wish-list-inputs {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+
+    .wish-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wish-num {
+      width: 28px;
+      text-align: right;
+      color: var(--gold);
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #121420;
+      border: 1px solid #2e334d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--gold);
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #e6c27a, #c49b4b);
+      color: #141622;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s;
+      width: 100%;
+    }
+
+    .btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      background: #3a3f58;
+      color: #888ea8;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(230, 194, 122, 0.35);
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      width: auto;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--gold);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .badge {
+      background: rgba(230, 194, 122, 0.15);
+      color: var(--gold);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .grid-slips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .slip {
+      background: linear-gradient(160deg, #252940, #191c2c);
+      border: 1px solid rgba(230, 194, 122, 0.35);
+      border-radius: 12px;
+      height: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+
+    .slip:hover:not(.burned):not(.disabled) {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 20px rgba(230, 194, 122, 0.2);
+    }
+
+    .slip .icon {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+
+    .slip .label {
+      font-size: 0.85rem;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    .slip.burned {
+      background: #12131b;
+      border-color: #26293a;
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    .slip.burned .label {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .slip.burning {
+      animation: burnAnim 1.1s forwards;
+      border-color: var(--fire);
+      box-shadow: 0 0 28px rgba(255, 107, 53, 0.8);
+    }
+
+    @keyframes burnAnim {
+      0% { transform: scale(1); filter: brightness(1); }
+      40% { transform: scale(1.06); background: #591c0b; filter: brightness(1.6); }
+      100% { transform: scale(0.95); opacity: 0.4; filter: grayscale(1); }
+    }
+
+    .slip.final-card {
+      border: 2px solid var(--gold);
+      background: linear-gradient(145deg, #2e291e, #1d1a14);
+      box-shadow: 0 0 24px rgba(230, 194, 122, 0.35);
+    }
+
+    .notice {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--gold);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .final-reveal {
+      text-align: center;
+      padding: 28px 20px;
+      background: linear-gradient(180deg, rgba(230, 194, 122, 0.14), rgba(26, 29, 45, 0.6));
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      margin-top: 16px;
+    }
+
+    .final-reveal h2 {
+      color: var(--gold);
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .final-wish-text {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #fff;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+
+    .footer-tools {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    label.toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✦ 十二神秘夜・13 個願望 ✦</h1>
+      <p class="subtitle">寫下 13 個心願，連續 12 晚交託給宇宙，留下最後 1 個由自己親手實現</p>
+    </header>
+
+    <!-- 階段一：寫下願望 -->
+    <section id="setup-view" class="panel">
+      <div class="notice">
+        建議用<strong>肯定、現在式</strong>寫下願望（例如：「我擁有健康的身體與穩定的作息」）。封存後系統會自動打亂順序，燃燒時不會顯示內容。
+      </div>
+      <div class="wish-list-inputs" id="inputs-container"></div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn" id="seal-btn">封存並打亂 13 個願望</button>
+        <button class="btn btn-ghost" id="fill-demo-btn" type="button">填入範例願望</button>
+      </div>
+    </section>
+
+    <!-- 階段二：每日燃燒儀式 -->
+    <section id="ritual-view" class="panel hidden">
+      <div class="status-bar">
+        <span class="badge" id="progress-badge">已交託 0 / 12 張</span>
+        <span id="today-status" style="font-size: 0.9rem; color: var(--gold);"></span>
+      </div>
+
+      <div class="notice" id="instruction-text">
+        靜下心來，憑直覺點選一張紙條，將它交託給火焰與宇宙（不會顯示內容）。
+      </div>
+
+      <div class="grid-slips" id="slips-container"></div>
+
+      <!-- 最終揭曉區 -->
+      <div id="final-box" class="final-reveal hidden">
+        <h2>✨ 屬於你新一年的行動願望 ✨</h2>
+        <p style="font-size: 0.9rem; color: var(--muted);">前 12 個願望已交託給宇宙，這最後留下的 1 個，請由你自己全力以赴去實現：</p>
+        <div class="final-wish-text" id="final-wish-text"></div>
+      </div>
+
+      <div class="footer-tools">
+        <label class="toggle">
+          <input type="checkbox" id="override-daily" />
+          <span>不限一天一張（測試／補抽用）</span>
+        </label>
+        <button class="btn btn-ghost" id="reset-btn" type="button">重新開始儀式</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "rauhnachte_13_wishes_v1";
+
+    const demoWishes = [
+      "我擁有充沛的精力與深沉良好的睡眠",
+      "我的工作專注且順利，獲得應有的肯定與回報",
+      "我建立起穩定儲蓄與健康的理財習慣",
+      "我與家人朋友保持溫暖真誠的連結",
+      "我完成一趟讓身心徹底充電的旅行",
+      "我學會放鬆焦慮，對生活保持信任與從容",
+      "我的創作與學習計畫持續穩定推進",
+      "我維持每週規律運動，身體越來越輕盈",
+      "我遇見志同道合、彼此支持的夥伴",
+      "我的居住空間整潔舒適，充滿喜歡的能量",
+      "我勇敢跨出舒適圈，完成一件一直想做的事",
+      "我在忙碌中依然保有屬於自己的靜心時光",
+      "我對自己更加溫柔接納，活出喜歡的樣子"
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    // 初始化 13 個輸入框
+    const inputsContainer = document.getElementById("inputs-container");
+    for (let i = 1; i <= 13; i++) {
+      const row = document.createElement("div");
+      row.className = "wish-row";
+      row.innerHTML = `
+        <span class="wish-num">${i}.</span>
+        <input type="text" id="wish-input-${i}" placeholder="寫下第 ${i} 個願望..." maxlength="100" />
+      `;
+      inputsContainer.appendChild(row);
+    }
+
+    document.getElementById("fill-demo-btn").addEventListener("click", () => {
+      demoWishes.forEach((text, idx) => {
+        document.getElementById(`wish-input-${idx + 1}`).value = text;
+      });
+    });
+
+    document.getElementById("seal-btn").addEventListener("click", () => {
+      const wishes = [];
+      for (let i = 1; i <= 13; i++) {
+        const val = document.getElementById(`wish-input-${i}`).value.trim();
+        if (!val) {
+          alert(`請先填寫第 ${i} 個願望喔！`);
+          document.getElementById(`wish-input-${i}`).focus();
+          return;
+        }
+        wishes.push(val);
+      }
+
+      // Fisher-Yates 洗牌打亂
+for (let i = wishes.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[wishes[i], wishes[j]] = [wishes[j], wishes[i]];
+}
+state = {
+slips: wishes.map((text, index) => ({
+id: index,
+text,
+burned: false,
+burnedDate: null
+})),
+lastBurnDate: null,
+revealed: false
+};
+saveState();
+render();
+});
+document.getElementById("override-daily").addEventListener("change", render);
+document.getElementById("reset-btn").addEventListener("click", () => {
+if (confirm("確定要清除目前的 13 個願望並重新開始嗎？此動作無法復原。")) {
+localStorage.removeItem(STORAGE_KEY);
+state = null;
+for (let i = 1; i <= 13; i++) {
+document.getElementById(wish-input-${i}).value = "";
+}
+render();
+}
+});
+function handleSlipClick(id, element) {
+if (!state) return;
+const slip = state.slips.find(s => s.id === id);
+if (!slip || slip.burned) return;
+const remaining = state.slips.filter(s => !s.burned);
+// 最後一張：揭曉願望
+if (remaining.length === 1) {
+state.revealed = true;
+saveState();
+render();
+return;
+}
+// 檢查今日是否已燒過
+const override = document.getElementById("override-daily").checked;
+const today = getTodayStr();
+if (!override && state.lastBurnDate === today) {
+alert("今天已經交託過一張願望了，請明天再來抽取下一張（若需補抽可勾選下方「不限一天一張」）。");
+return;
+}
+if (!confirm("確定要將這張願望紙條交託給火焰嗎？（燃燒後將無法查看內容）")) {
+return;
+}
+element.classList.add("burning");
+setTimeout(() => {
+slip.burned = true;
+slip.burnedDate = today;
+state.lastBurnDate = today;
+saveState();
+render();
+}, 950);
+}
+function render() {
+const setupView = document.getElementById("setup-view");
+const ritualView = document.getElementById("ritual-view");
+if (!state) {
+setupView.classList.remove("hidden");
+ritualView.classList.add("hidden");
+return;
+}
+setupView.classList.add("hidden");
+ritualView.classList.remove("hidden");
+const burnedCount = state.slips.filter(s => s.burned).length;
+const remaining = state.slips.filter(s => !s.burned);
+const today = getTodayStr();
+const override = document.getElementById("override-daily").checked;
+const burnedToday = state.lastBurnDate === today;
+document.getElementById("progress-badge").textContent = 已交託 ${burnedCount} / 12 張;
+const todayStatus = document.getElementById("today-status");
+const instruction = document.getElementById("instruction-text");
+const finalBox = document.getElementById("final-box");
+if (remaining.length === 1) {
+todayStatus.textContent = "✨ 儀式第 13 天・最終揭曉";
+instruction.innerHTML = "12 個夜晚已完成！請點擊下方最後發光的紙條，查看新一年要由你自己實現的願望。";
+} else if (burnedToday && !override) {
+todayStatus.textContent = "今日已完成交託 ✓";
+instruction.innerHTML = "今天的願望已化作輕煙交託給宇宙，請保持平靜與信任，明天再回來抽取下一張。";
+} else {
+todayStatus.textContent = "今日可抽取 1 張";
+instruction.innerHTML = "靜下心來，憑直覺點選一張紙條，將它交託給火焰與宇宙（不會顯示內容）。";
+}
+const slipsContainer = document.getElementById("slips-container");
+slipsContainer.innerHTML = "";
+state.slips.forEach((slip) => {
+const card = document.createElement("div");
+const isLastOne = remaining.length === 1 && !slip.burned;
+card.className = "slip";
+if (slip.burned) card.classList.add("burned");
+if (isLastOne) card.classList.add("final-card");
+if (slip.burned) {
+card.innerHTML = <div class="icon">🕯️</div> <div class="label">已化作輕煙</div>;
+} else if (isLastOne) {
+card.innerHTML = <div class="icon">✨</div> <div class="label">${state.revealed ? "已揭曉" : "點擊揭曉"}</div>;
+} else {
+card.innerHTML = <div class="icon">📜</div> <div class="label">神秘願望</div>;
+}
+if (!slip.burned) {
+card.addEventListener("click", () => handleSlipClick(slip.id, card));
+}
+slipsContainer.appendChild(card);
+});
+if (remaining.length === 1 && state.revealed) {
+finalBox.classList.remove("hidden");
+document.getElementById("final-wish-text").textContent = remaining[0].text;
+} else {
+finalBox.classList.add("hidden");
+}
+}
+render();
